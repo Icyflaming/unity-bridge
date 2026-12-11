@@ -9,8 +9,13 @@
 
 ## 状态（2026-12-11）
 
-- `UnityPlugin/UnityBridge.cs` 剥离完成：原 1161 行 → 698 行，26 个通用动作，游戏专属类引用 0（已核）
-- 未做真实编译验证（本机缺 Unity 程序集）；进编辑器后看 `Library/DshUnityMcp/compile.json` 的 `errorCount`
+- **已发布**：https://github.com/Icyflaming/unity-bridge（Public）
+- 探针扩展点：`IUnityBridgeProbe` + `probe` 动作。内置 `near`（Player 周围）/ `models`（网格统计）/ `state`（场景规模），用户放任意 Editor 目录即自动注册
+- `UnityPlugin/UnityBridge.cs` 剥离完成：原 1161 行 → 757 行，27 个通用动作，游戏专属类引用 0（已核）
+- `click` 里遗留的 `GameObject.Find("ClickMe")` 已改成按名字找 / 找第一个，不再硬编码
+- `focus-and-snap.ps1` 未随包发布（依赖 003 的 `win32.cs` 且硬编码 DSH python 路径）
+- **已验证（2026-12-11）**：无头编译 `exit=0`、零 `error CS`，`Assembly-CSharp-Editor.dll` 含全部 5 个类型；GUI 编辑器实跑 `ping`/`status`/`probe`/`dirty`/`hierarchy` 全部成功
+- 未验证：`play`/`stop`/`shot`/`click`/`press` 需要 Play Mode 的动作
 - `click` / `press` 依赖 `com.unity.ugui`（Unity 标配，但裸项目可能没有）
 - 来源：`E:\unitywork\003` 只读复制，003 未改动
 
