@@ -605,10 +605,66 @@ namespace DshUnityMcp
                     break;
                 }
 
+                // probe: 分发到已注册的探针（见 UnityBridgeProbe.cs）。
+                // 不带 --cmd 时列出所有探针，方便发现可用能力。
+                case "probe":
+                {
+                    var map = Probes();
+                    string want = !string.IsNullOrEmpty(a.cmd) ? a.cmd
+                        : (!string.IsNullOrEmpty(a.path) ? a.path : request.arg);
+                    if (string.IsNullOrEmpty(want))
+                    {
+                        Write(request.id, request.action, true,
+                            "probes: " + string.Join(", ", new List<string>(map.Keys).ToArray()), null, map.Count);
+                        break;
+                    }
+                    IUnityBridgeProbe probe;
+                    if (!map.TryGetValue(want, out probe))
+                    {
+                        Write(request.id, request.action, false, "unknown probe: " + want, null, 0);
+                        break;
+                    }
+                    string outp;
+                    try { outp = probe.Run(a.path, a.limit); }
+                    catch (Exception e) { Write(request.id, request.action, false, "probe failed: " + e.Message, null, 0); break; }
+                    WriteData(request.id, request.action, true, want,
+                        "{\"probe\":" + J(want) + ",\"result\":" + J(outp) + "}");
+                    break;
+                }
+
                 default:
                     Write(request.id, request.action, false, "unknown action: " + request.action, null, 0);
                     break;
             }
+        }
+
+        // ---------- 探针注册 ----------
+        // 反射扫描所有程序集里实现 IUnityBridgeProbe 的类，首次调用时建表。
+        // 内置的三个（near/models/state）在 UnityBridgeProbe.cs 里；用户自己的探针
+        // 放任意 Editor 目录下即可，不需要改桥的源码。
+        static Dictionary<string, IUnityBridgeProbe> probes;
+
+        static Dictionary<string, IUnityBridgeProbe> Probes()
+        {
+            if (probes != null) return probes;
+            probes = new Dictionary<string, IUnityBridgeProbe>();
+            foreach (var asm in AppDomain.CurrentDomain.GetAssemblies())
+            {
+                Type[] types;
+                try { types = asm.GetTypes(); } catch { continue; }
+                foreach (var t in types)
+                {
+                    try
+                    {
+                        if (t == null || t.IsAbstract || t.IsInterface) continue;
+                        if (!typeof(IUnityBridgeProbe).IsAssignableFrom(t)) continue;
+                        var p = (IUnityBridgeProbe)Activator.CreateInstance(t);
+                        if (p != null && !string.IsNullOrEmpty(p.Name)) probes[p.Name] = p;
+                    }
+                    catch { /* 单个探针构造失败不能拖垮整张表 */ }
+                }
+            }
+            return probes;
         }
 
         // ---------- 辅助 ----------
