@@ -1,5 +1,7 @@
 # unity-bridge
 
+中文 | [English](README.en.md)
+
 Unity / 团结引擎编辑器的**文件信箱桥**。不依赖网络、端口、token，AI 或脚本可以直接控制编辑器：进 Play、截图、读日志、跑菜单、刷编译。
 
 ## 为什么不是 MCP
@@ -15,6 +17,21 @@ Unity / 团结引擎编辑器的**文件信箱桥**。不依赖网络、端口�
 - 不需要端口，不占防火墙，跨机器/远程桌面都能用
 - 编辑器崩溃/重启不会留下坏连接
 - 编译器 busy 时自动跳过，不会把请求塞进半编译状态
+
+![architecture](docs/architecture.svg)
+
+## 和 unity-verify 的区别
+
+两者互补，不是替代关系：
+
+| | [unity-verify](https://github.com/Icyflaming/unity-verify) | unity-bridge |
+|---|---|---|
+| 需要编辑器 | 不需要 | **需要** |
+| 使用时机 | 提交前 / CI | 运行中 / 交互调试 |
+| 查什么 | 静态资产与引用（`.meta`、PNG、场景 guid） | 实时状态（播放、截图、日志、脏资源） |
+| 输出 | 退出码 + 报告 | JSON 回包 + 落盘文件 |
+
+典型组合：CI 里用 `unity-verify` 挡坏提交，本机调试时用 `unity-bridge` 让 AI 或脚本看见编辑器里正在发生什么。
 
 ## 组成
 
