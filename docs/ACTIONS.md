@@ -116,6 +116,45 @@ node cli/bridge-client.mjs <action> [--path x] [--mode x] [--level x] [--limit n
 
 ---
 
+## 探针（probe）
+
+桥不认识你的游戏，但你可以注册自己的运行时查询。
+
+| 动作 | 做什么 |
+|---|---|
+| `probe` | 不带参数：列出所有已注册探针；`--cmd <名字>`：执行指定探针 |
+
+内置三个，不依赖任何游戏类型：
+
+| 探针 | 做什么 |
+|---|---|
+| `near` | 列出 `Player` tag 物体周围的对象及距离。`--limit 8` 指定半径（米，默认 8） |
+| `models` | 列出场景里用到的网格及数量。`--limit 100` 限制输出条数 |
+| `state` | 场景规模（根对象 / Transform 总数 / 活动数）+ 编辑器状态，不含游戏逻辑 |
+
+### 注册自己的探针
+
+在任意 `Editor` 目录下放一个实现 `IUnityBridgeProbe` 的类，桥启动后自动发现：
+
+```csharp
+public class SanityProbe : IUnityBridgeProbe
+{
+    public string Name { get { return "sanity"; } }
+    public string Run(string arg, int limit)
+    {
+        return "sanity=" + PlayerSanity.Instance.Value;
+    }
+}
+```
+
+```bash
+node cli/bridge-client.mjs probe --cmd sanity
+```
+
+不需要改桥的源码，也不需要任何注册表。单个探针构造失败不会拖垮其它探针。
+
+---
+
 ## 未知动作
 
 返回 `ok=false` + `unknown action: xxx`，不会崩。
