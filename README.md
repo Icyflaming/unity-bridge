@@ -65,6 +65,7 @@ const r = await send('ping', {}, { project: 'E:/your/unity/project' })
 - **菜单/代码**：`menu` `exec`
 - **脏资源**：`dirty` `savedirty` `reimport` `cleardirty`
 - **UI 交互**：`click` `press`
+- **探针**：`probe`（列出/执行自定义探针；内置 `near` `models` `state`）
 - **沙箱逃逸**：`launch` `http`（借编辑器之手拉起进程 / 下载文件）
 
 ## 编译状态：为什么不能只看一个文件
