@@ -1,0 +1,15 @@
+# Unity 生成物
+Library/
+Temp/
+obj/
+Logs/
+UserSettings/
+*.user
+*.pidb
+*.booproj
+*.svd
+
+# 工具
+__pycache__/
+*.pyc
+shots/
