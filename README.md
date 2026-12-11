@@ -102,7 +102,13 @@ const v = compileVerdict('E:/your/unity/project', 'E:/your/unity/project/Library
 
 ## 截图：为什么抓桌面而不是 ScreenCapture
 
-`screen-snap.py` 直接截整个桌面。原因很实际：`ScreenCapture` / OnGUI 计数这类"检测手段"和用户看到的画面**不是一回事**——实测 `ScreenCapture` 里连 depth=0 的 IMGUI 都不出现。抓屏 = 人眼看到的东西。
+### 两种截图
+
+`shot` 动作（`ScreenCapture`）在 Play Mode 下抓 Game View，产出像这样（1131×748，实测）：
+
+![shot example](docs/shot-example.png)
+
+`screen-snap.py` 则抓整个桌面。原因很实际：`ScreenCapture` / OnGUI 计数这类"检测手段"和用户看到的画面**不是一回事**——实测 `ScreenCapture` 里连 depth=0 的 IMGUI 都不出现。抓屏 = 人眼看到的东西。
 
 ```bash
 python cli/screen-snap.py Logs/shots 40 1.0
